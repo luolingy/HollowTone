@@ -1,4 +1,4 @@
-// HollowTone cloud synchronization engine.
+// Voidmelody cloud synchronization engine.
 //
 // Bridges the local drift database with the personal server:
 //
@@ -19,8 +19,8 @@
 library;
 
 import 'package:drift/drift.dart';
-import 'package:hollowtone/data/db.dart';
-import 'package:hollowtone/logic/cloud_api.dart';
+import 'package:voidmelody/data/db.dart';
+import 'package:voidmelody/logic/cloud_api.dart';
 
 /// A row of the sync_map table.
 class SyncMapEntry {
@@ -63,7 +63,7 @@ class SyncReport {
 /// Performs push+pull synchronization for one user against one server.
 class SyncService {
   final AppDatabase db;
-  final HollowToneApi api;
+  final VoidmelodyApi api;
 
   SyncService({required this.db, required this.api});
 
@@ -380,13 +380,13 @@ class SyncService {
       report.pulledTracks++;
     } else {
       // Insert a new remote-origin track. The path is a cloud sentinel; the
-      // player resolves `hollowtone://cloud/<guid>` to a stream URL at play
+      // player resolves `voidmelody://cloud/<guid>` to a stream URL at play
       // time (see cloud source handling). Store the guid in the path so it is
       // recoverable without an extra map lookup.
       final newId = await db.into(db.tracks).insert(
             TracksCompanion.insert(
               title: r['title'] as String? ?? 'Unknown',
-              path: 'hollowtone://cloud/$guid',
+              path: 'voidmelody://cloud/$guid',
               artist: Value(r['artist'] as String?),
               album: Value(r['album'] as String?),
               duration: Value((r['durationMs'] as num?)?.toInt()),

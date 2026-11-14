@@ -1,15 +1,15 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:hollowtone/data/db.dart';
-import 'package:hollowtone/logic/cloud_api.dart';
-import 'package:hollowtone/logic/metadata_service.dart';
-import 'package:hollowtone/logic/lyrics_parser.dart';
-import 'package:hollowtone/logic/online_metadata_service.dart';
-import 'package:hollowtone/logic/sync_service.dart';
-import 'package:hollowtone/providers/audio_provider.dart';
-import 'package:hollowtone/providers/cloud_sync_provider.dart';
-import 'package:hollowtone/providers/db_provider.dart';
-import 'package:hollowtone/providers/settings_provider.dart';
+import 'package:voidmelody/data/db.dart';
+import 'package:voidmelody/logic/cloud_api.dart';
+import 'package:voidmelody/logic/metadata_service.dart';
+import 'package:voidmelody/logic/lyrics_parser.dart';
+import 'package:voidmelody/logic/online_metadata_service.dart';
+import 'package:voidmelody/logic/sync_service.dart';
+import 'package:voidmelody/providers/audio_provider.dart';
+import 'package:voidmelody/providers/cloud_sync_provider.dart';
+import 'package:voidmelody/providers/db_provider.dart';
+import 'package:voidmelody/providers/settings_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -28,7 +28,7 @@ class TrackRepository extends _$TrackRepository {
     try {
       final cloud = ref.read(cloudSyncProvider);
       if (!cloud.isConfigured) return;
-      final api = HollowToneApi(baseUrl: cloud.serverUrl, token: cloud.token);
+      final api = VoidmelodyApi(baseUrl: cloud.serverUrl, token: cloud.token);
       await SyncService(
         db: ref.read(databaseProvider),
         api: api,
@@ -43,7 +43,7 @@ class TrackRepository extends _$TrackRepository {
     try {
       final cloud = ref.read(cloudSyncProvider);
       if (!cloud.isConfigured) return;
-      final api = HollowToneApi(baseUrl: cloud.serverUrl, token: cloud.token);
+      final api = VoidmelodyApi(baseUrl: cloud.serverUrl, token: cloud.token);
       await SyncService(
         db: ref.read(databaseProvider),
         api: api,

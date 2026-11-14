@@ -1,4 +1,4 @@
-// HollowTone cloud-sync HTTP client.
+// Voidmelody cloud-sync HTTP client.
 //
 // A thin, strongly-typed wrapper over the personal-server REST API
 // (see server/README.md). It performs authentication, incremental sync
@@ -60,8 +60,8 @@ class SyncPullResult {
   });
 }
 
-/// Client for one HollowTone personal server.
-class HollowToneApi {
+/// Client for one Voidmelody personal server.
+class VoidmelodyApi {
   /// Base URL without a trailing slash, e.g. `http://192.168.1.10:8080`.
   final String baseUrl;
   String? _token;
@@ -69,7 +69,7 @@ class HollowToneApi {
   final http.Client _http;
   final Duration _timeout;
 
-  HollowToneApi({
+  VoidmelodyApi({
     required this.baseUrl,
     String? token,
     http.Client? client,

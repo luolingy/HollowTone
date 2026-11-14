@@ -10,9 +10,9 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hollowtone/logic/cloud_api.dart';
-import 'package:hollowtone/logic/sync_service.dart';
-import 'package:hollowtone/providers/db_provider.dart';
+import 'package:voidmelody/logic/cloud_api.dart';
+import 'package:voidmelody/logic/sync_service.dart';
+import 'package:voidmelody/providers/db_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Immutable cloud-sync configuration + status snapshot.
@@ -97,15 +97,15 @@ class CloudSyncNotifier extends Notifier<CloudSyncState> {
   }
 
   /// Builds an API client bound to the current configuration, or null.
-  HollowToneApi? _client() {
+  VoidmelodyApi? _client() {
     if (state.serverUrl.isEmpty) return null;
-    return HollowToneApi(baseUrl: state.serverUrl, token: state.token);
+    return VoidmelodyApi(baseUrl: state.serverUrl, token: state.token);
   }
 
   /// Authenticates against the configured server and persists the token.
   /// Returns null on success, or an error message on failure.
   Future<String?> login(String serverUrl, String username, String password) async {
-    final api = HollowToneApi(baseUrl: serverUrl);
+    final api = VoidmelodyApi(baseUrl: serverUrl);
     try {
       final auth = await api.login(username, password);
       final prefs = await SharedPreferences.getInstance();
@@ -134,7 +134,7 @@ class CloudSyncNotifier extends Notifier<CloudSyncState> {
     String username,
     String password,
   ) async {
-    final api = HollowToneApi(baseUrl: serverUrl);
+    final api = VoidmelodyApi(baseUrl: serverUrl);
     try {
       final auth = await api.register(username, password);
       final prefs = await SharedPreferences.getInstance();

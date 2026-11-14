@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:hollowtone/logic/cloud_api.dart';
-import 'package:hollowtone/logic/sync_service.dart';
-import 'package:hollowtone/providers/cloud_sync_provider.dart';
-import 'package:hollowtone/providers/db_provider.dart';
+import 'package:voidmelody/logic/cloud_api.dart';
+import 'package:voidmelody/logic/sync_service.dart';
+import 'package:voidmelody/providers/cloud_sync_provider.dart';
+import 'package:voidmelody/providers/db_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'db.dart';
 
@@ -18,7 +18,7 @@ class PlaylistRepository extends _$PlaylistRepository {
     try {
       final cloud = ref.read(cloudSyncProvider);
       if (!cloud.isConfigured) return;
-      final api = HollowToneApi(baseUrl: cloud.serverUrl, token: cloud.token);
+      final api = VoidmelodyApi(baseUrl: cloud.serverUrl, token: cloud.token);
       await SyncService(
         db: ref.read(databaseProvider),
         api: api,
@@ -33,7 +33,7 @@ class PlaylistRepository extends _$PlaylistRepository {
     try {
       final cloud = ref.read(cloudSyncProvider);
       if (!cloud.isConfigured) return;
-      final api = HollowToneApi(baseUrl: cloud.serverUrl, token: cloud.token);
+      final api = VoidmelodyApi(baseUrl: cloud.serverUrl, token: cloud.token);
       await SyncService(
         db: ref.read(databaseProvider),
         api: api,

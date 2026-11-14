@@ -1,7 +1,7 @@
-import 'package:hollowtone/logic/audio_handler.dart';
-import 'package:hollowtone/logic/metadata_service.dart';
+import 'package:voidmelody/logic/audio_handler.dart';
+import 'package:voidmelody/logic/metadata_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:hollowtone/data/db.dart' as db;
+import 'package:voidmelody/data/db.dart' as db;
 
 part 'audio_provider.g.dart';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:hollowtone/data/db.dart';
-import 'package:hollowtone/logic/cloud_api.dart';
-import 'package:hollowtone/providers/cloud_sync_provider.dart';
-import 'package:hollowtone/providers/db_provider.dart';
+import 'package:voidmelody/data/db.dart';
+import 'package:voidmelody/logic/cloud_api.dart';
+import 'package:voidmelody/providers/cloud_sync_provider.dart';
+import 'package:voidmelody/providers/db_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:drift/drift.dart';
 import 'package:jellyfin_dart/jellyfin_dart.dart';
@@ -99,7 +99,7 @@ class RemoteProviderService {
       final client = JellyfinDart(basePathOverride: provider.serverUrl);
 
       // Set device info
-      client.setDeviceId('hollowtone-$providerId');
+      client.setDeviceId('voidmelody-$providerId');
       client.setVersion('1.0.0');
 
       // Authenticate
@@ -212,21 +212,20 @@ class RemoteProviderService {
 }
 
 /// URI scheme used by the remote-stream protocol paths stored on tracks.
-const remoteStreamScheme = 'hollowtone';
+const remoteStreamScheme = 'voidmelody';
 
-/// Legacy remote-stream scheme, still accepted for tracks imported before the
-/// rename. Remove it once those libraries have been re-indexed.
-const legacyRemoteStreamScheme = 'groovybox';
+/// Legacy remote-stream schemes, still accepted for tracks imported before
+/// previous renames. Remove them once those libraries have been re-indexed.
+const legacyRemoteStreamSchemes = ['hollowtone', 'groovybox'];
 
 /// Whether [scheme] is a remote-stream protocol scheme this app handles.
 bool isRemoteStreamScheme(String scheme) =>
-    scheme == remoteStreamScheme || scheme == legacyRemoteStreamScheme;
+    scheme == remoteStreamScheme || legacyRemoteStreamSchemes.contains(scheme);
 
 /// Whether [path] is a remote-stream protocol path this app handles.
 bool isRemoteStreamPath(String path) =>
     path.startsWith('$remoteStreamScheme://') ||
-    path.startsWith('$legacyRemoteStreamScheme://') ||
-    path.startsWith('$remoteStreamScheme://cloud/');
+    legacyRemoteStreamSchemes.any((s) => path.startsWith('$s://'));
 
 // URL resolver for secure protocol URLs
 class RemoteUrlResolver {
@@ -237,21 +236,21 @@ class RemoteUrlResolver {
 
   RemoteUrlResolver(this.ref);
 
-  /// Resolves a HollowTone protocol URL to an actual streaming URL
+  /// Resolves a Voidmelody protocol URL to an actual streaming URL
   Future<String?> resolveUrl(String protocolUrl) async {
     final uri = Uri.parse(protocolUrl);
     if (!isRemoteStreamScheme(uri.scheme)) {
       return null; // Not a protocol URL we handle
     }
 
-    // Cloud tracks synced from the personal server: hollowtone://cloud/<guid>
+    // Cloud tracks synced from the personal server: Voidmelody://cloud/<guid>
     if (uri.host == 'cloud') {
       final segs = uri.pathSegments;
       if (segs.isEmpty) return null;
       final guid = segs.first;
       final cloud = ref.read(cloudSyncProvider);
       if (!cloud.isConfigured) return null;
-      final api = HollowToneApi(baseUrl: cloud.serverUrl, token: cloud.token);
+      final api = VoidmelodyApi(baseUrl: cloud.serverUrl, token: cloud.token);
       return api.streamUrl(guid);
     }
 
@@ -312,7 +311,7 @@ class RemoteUrlResolver {
     // Token is expired or missing, authenticate
     try {
       final client = JellyfinDart(basePathOverride: provider.serverUrl);
-      client.setDeviceId('hollowtone-$providerId');
+      client.setDeviceId('voidmelody-$providerId');
       client.setVersion('1.0.0');
 
       final userApi = client.getUserApi();

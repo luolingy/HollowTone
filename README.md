@@ -1,12 +1,12 @@
-# HollowTone 空谷
+# Voidmelody 空谷
 
 > An elegant local music player that works on _almost_ every platform.
 
 <p align="center">
-  <img src="assets/images/icon.png" alt="HollowTone Logo" width="128" height="128">
+  <img src="assets/images/icon.png" alt="Voidmelody Logo" width="128" height="128">
 </p>
 
-HollowTone（空谷）是一个本地音乐播放器：不依赖任何中心服务，音乐放在你自己的电脑或 NAS 上，应用只负责扫描、整理和播放。使用 Flutter 编写，一套代码构建 Windows、Linux、macOS、Android 和 iOS。
+Voidmelody（空谷）是一个本地音乐播放器：不依赖任何中心服务，音乐放在你自己的电脑或 NAS 上，应用只负责扫描、整理和播放。使用 Flutter 编写，一套代码构建 Windows、Linux、macOS、Android 和 iOS。
 
 ---
 
@@ -124,16 +124,16 @@ assets/
 
 ## 💾 数据与迁移
 
-- 音乐库存储在 SQLite 中，数据库名为 `hollowtone_db`（drift_flutter 默认路径，位于应用文档目录）
-- **从旧版本升级**：如果检测到更名前的 `groovybox_db.sqlite`，首次启动时会自动重命名为 `hollowtone_db.sqlite`，音乐库与播放列表不会丢失
-- 远程流的内部协议已由 `groovybox://` 改为 `hollowtone://`，读取时仍兼容旧协议，历史条目无需重建
+- 音乐库存储在 SQLite 中，数据库名为 `voidmelody_db`（drift_flutter 默认路径，位于应用文档目录）
+- **从旧版本升级**：如果检测到更名前的 `hollowtone_db.sqlite` 或更早的 `groovybox_db.sqlite`，首次启动时会自动重命名为 `voidmelody_db.sqlite`，音乐库与播放列表不会丢失
+- 远程流的内部协议已由 `groovybox://`、`hollowtone://` 改为 `voidmelody://`，读取时仍兼容旧协议，历史条目无需重建
 
 ## 🔁 仓库更名说明
 
-仓库已从 `luolingy/GroovyBox` 更名为 `luolingy/HollowTone`，GitHub 会保留旧地址的重定向。已有的工作区建议更新远端地址：
+仓库已由 `luolingy/GroovyBox` → `luolingy/HollowTone` 更名为 `luolingy/Voidmelody`，GitHub 会保留旧地址的重定向。已有的工作区建议更新远端地址：
 
 ```bash
-git remote set-url origin https://github.com/luolingy/HollowTone.git
+git remote set-url origin https://github.com/luolingy/Voidmelody.git
 ```
 
 ## 👥 贡献者

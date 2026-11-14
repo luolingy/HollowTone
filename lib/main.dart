@@ -1,14 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:hollowtone/logic/audio_handler.dart';
-import 'package:hollowtone/data/track_repository.dart';
-import 'package:hollowtone/logic/mpv_hot_restart_cleaner.dart';
-import 'package:hollowtone/logic/tray_helpers.dart';
-import 'package:hollowtone/logic/window_helpers.dart';
-import 'package:hollowtone/providers/audio_provider.dart';
-import 'package:hollowtone/providers/cloud_sync_provider.dart';
-import 'package:hollowtone/providers/theme_provider.dart';
-import 'package:hollowtone/router.dart';
+import 'package:voidmelody/logic/audio_handler.dart';
+import 'package:voidmelody/data/track_repository.dart';
+import 'package:voidmelody/logic/mpv_hot_restart_cleaner.dart';
+import 'package:voidmelody/logic/tray_helpers.dart';
+import 'package:voidmelody/logic/window_helpers.dart';
+import 'package:voidmelody/providers/audio_provider.dart';
+import 'package:voidmelody/providers/cloud_sync_provider.dart';
+import 'package:voidmelody/providers/theme_provider.dart';
+import 'package:voidmelody/router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:audio_service/audio_service.dart' as audio_service;
@@ -36,8 +36,8 @@ Future<void> main() async {
   _audioHandler = await audio_service.AudioService.init(
     builder: () => AudioHandler(),
     config: const audio_service.AudioServiceConfig(
-      androidNotificationChannelId: 'io.qzz.luolingy.hollowtone.channel.audio',
-      androidNotificationChannelName: 'HollowTone Audio',
+      androidNotificationChannelId: 'io.qzz.luolingy.voidmelody.channel.audio',
+      androidNotificationChannelName: 'Voidmelody Audio',
       androidNotificationOngoing: true,
     ),
   );
@@ -56,7 +56,7 @@ Future<void> main() async {
             // Get the provider container and set it on the audio handler
             final container = ProviderScope.containerOf(context);
             _audioHandler.setProviderContainer(container);
-            return HollowToneApp();
+            return VoidmelodyApp();
           },
         ),
       ),
@@ -64,14 +64,14 @@ Future<void> main() async {
   );
 }
 
-class HollowToneApp extends ConsumerStatefulWidget {
-  const HollowToneApp({super.key});
+class VoidmelodyApp extends ConsumerStatefulWidget {
+  const VoidmelodyApp({super.key});
 
   @override
-  ConsumerState<HollowToneApp> createState() => _HollowToneAppState();
+  ConsumerState<VoidmelodyApp> createState() => _VoidmelodyAppState();
 }
 
-class _HollowToneAppState extends ConsumerState<HollowToneApp> {
+class _VoidmelodyAppState extends ConsumerState<VoidmelodyApp> {
   @override
   void initState() {
     super.initState();
@@ -110,7 +110,7 @@ class _HollowToneAppState extends ConsumerState<HollowToneApp> {
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: tr('hollowTone'),
+      title: tr('voidmelody'),
       debugShowCheckedModeBanner: false,
       theme: ref.watch(lightThemeProvider),
       darkTheme: ref.watch(darkThemeProvider),

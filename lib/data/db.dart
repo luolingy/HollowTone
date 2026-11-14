@@ -121,20 +121,26 @@ class AppDatabase extends _$AppDatabase {
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
-      name: 'hollowtone_db',
+      name: 'voidmelody_db',
       native: DriftNativeOptions(databasePath: _resolveDatabasePath),
     );
   }
 
-  /// Resolves the SQLite file path, renaming a database written under the old
-  /// `groovybox_db` name so libraries imported before the rename keep working.
+  /// Resolves the SQLite file path, renaming a database written under an old
+  /// `hollowtone_db` or `groovybox_db` name so libraries imported before the
+  /// rename keep working.
   static Future<String> _resolveDatabasePath() async {
     final directory = await getApplicationDocumentsDirectory();
-    final path = p.join(directory.path, 'hollowtone_db.sqlite');
+    final path = p.join(directory.path, 'voidmelody_db.sqlite');
     if (!await File(path).exists()) {
-      final legacy = File(p.join(directory.path, 'groovybox_db.sqlite'));
-      if (await legacy.exists()) {
-        await legacy.rename(path);
+      // Migrate the previous "hollowtone" database name first, then the
+      // original "groovybox" one.
+      for (final legacyName in const ['hollowtone_db.sqlite', 'groovybox_db.sqlite']) {
+        final legacy = File(p.join(directory.path, legacyName));
+        if (await legacy.exists()) {
+          await legacy.rename(path);
+          break;
+        }
       }
     }
     return path;

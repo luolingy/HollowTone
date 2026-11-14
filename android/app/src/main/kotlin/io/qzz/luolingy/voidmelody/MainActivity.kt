@@ -1,4 +1,4 @@
-package io.qzz.luolingy.hollowtone
+package io.qzz.luolingy.voidmelody
 
 import com.ryanheise.audioservice.AudioServiceActivity
 
