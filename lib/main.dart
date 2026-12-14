@@ -7,6 +7,7 @@ import 'package:voidmelody/logic/tray_helpers.dart';
 import 'package:voidmelody/logic/window_helpers.dart';
 import 'package:voidmelody/providers/audio_provider.dart';
 import 'package:voidmelody/providers/cloud_sync_provider.dart';
+import 'package:voidmelody/providers/equalizer_provider.dart';
 import 'package:voidmelody/providers/theme_provider.dart';
 import 'package:voidmelody/router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -86,6 +87,15 @@ class _VoidmelodyAppState extends ConsumerState<VoidmelodyApp> {
             .repairTracksWithMissingInfo();
       } catch (e) {
         debugPrint('Track metadata repair failed: $e');
+      }
+    });
+    // Restore the equalizer/balance settings and push them onto the freshly
+    // created player, which starts with an empty audio filter chain.
+    Future(() async {
+      try {
+        await ref.read(equalizerProvider.notifier).refresh();
+      } catch (e) {
+        debugPrint('Equalizer restore failed: $e');
       }
     });
     // Kick off a background cloud sync if the user has configured and enabled

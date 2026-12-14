@@ -8,6 +8,7 @@ import 'package:voidmelody/providers/cloud_sync_provider.dart';
 import 'package:voidmelody/providers/theme_provider.dart';
 import 'package:voidmelody/providers/watch_folder_provider.dart';
 import 'package:voidmelody/providers/remote_provider.dart';
+import 'package:voidmelody/ui/widgets/equalizer_panel.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -452,6 +453,14 @@ class SettingsScreen extends HookConsumerWidget {
                                 .read(continuePlaysProvider.notifier)
                                 .update(value);
                           },
+                        ),
+                        ListTile(
+                          title: Text('equalizer'.tr()),
+                          subtitle: Text('equalizerDescription'.tr()),
+                          trailing: OutlinedButton(
+                            onPressed: () => showEqualizerPanel(context),
+                            child: Text('open'.tr()),
+                          ),
                         ),
                         const SizedBox(height: 8),
                       ],
