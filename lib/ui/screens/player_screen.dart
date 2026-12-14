@@ -22,6 +22,7 @@ import 'package:voidmelody/logic/window_helpers.dart';
 import 'package:voidmelody/providers/audio_provider.dart';
 import 'package:voidmelody/providers/db_provider.dart';
 import 'package:voidmelody/providers/settings_provider.dart';
+import 'package:voidmelody/ui/widgets/desktop_lyrics.dart';
 import 'package:voidmelody/providers/lrc_fetcher_provider.dart';
 import 'package:voidmelody/ui/widgets/mini_player.dart';
 import 'package:voidmelody/ui/widgets/track_tile.dart';
@@ -50,7 +51,6 @@ class PlayerScreen extends HookConsumerWidget {
       orElse: () => null, // Return null when loading/error
     );
     final viewMode = useState<ViewMode>(ViewMode.cover); // Start with cover
-
     // Update viewMode when defaultPlayerScreen setting is loaded
     useEffect(() {
       if (defaultPlayerScreen != null) {
@@ -171,7 +171,6 @@ class PlayerScreen extends HookConsumerWidget {
                         child: Container(color: Colors.transparent),
                       ),
                     ),
-                  // Main content (StreamBuilder)
                   Builder(
                     builder: (context) {
                       if (isMobile) {
@@ -212,6 +211,16 @@ class PlayerScreen extends HookConsumerWidget {
                     ),
                   ),
                   _ViewToggleButton(viewMode: viewMode),
+                  if (isDesktopPlatform())
+                    Positioned(
+                      top: devicePadding.top + 44,
+                      right: 64,
+                      child: IconButton(
+                        tooltip: 'desktopLyrics'.tr(),
+                        icon: const Icon(Symbols.closed_caption),
+                        onPressed: () => showDesktopLyrics(context, player),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -574,7 +583,7 @@ class _PlayerLyrics extends HookConsumerWidget {
       } catch (_) {
         return null;
       }
-    }, [track.id, track.lyrics?.length ?? 0]);
+    }, [track.id, track.lyrics]);
 
     return _buildLyricsContent(
       track,
@@ -663,7 +672,7 @@ class _PlayerLyrics extends HookConsumerWidget {
     }
 
     if (parsedLyrics.type == 'timed') {
-      return _TimedLyricsView(
+      return TimedLyricsView(
         lyrics: parsedLyrics,
         player: player,
         track: track,
@@ -1593,6 +1602,7 @@ class _FanLyricsView extends HookConsumerWidget {
   final db.Track track;
 
   const _FanLyricsView({
+    super.key,
     required this.lyrics,
     required this.player,
     required this.track,
@@ -1614,11 +1624,11 @@ class _FanLyricsView extends HookConsumerWidget {
     // one second after release.
     final releasedAt = useRef<DateTime?>(null);
     final releasedOnIndex = useRef(-1);
-    final seenPlayingIndex = useRef(-1);
+    final seenPlayingIndex = useRef(0);
 
     // High-frequency karaoke progress lives in a notifier so position ticks
     // repaint ONLY the active line's fill instead of the whole fan.
-    final progressN = useMemoized(() => ValueNotifier<double>(0.0), []);
+    final progressN = useValueNotifier(0.0);
     // Current line index drives layout; it changes far less often than ticks.
     final currentIndexN = useState(0);
 
@@ -1702,7 +1712,7 @@ class _FanLyricsView extends HookConsumerWidget {
       applyPosition(player.state.position);
       final sub = player.stream.position.listen(applyPosition);
       return sub.cancel;
-    }, [track]);
+    }, [player, lyrics, track.lyricsOffset]);
 
     final total = lyrics.lines.length;
     if (total == 0) {
@@ -1901,12 +1911,13 @@ class _FanLyricsView extends HookConsumerWidget {
   }
 }
 
-class _TimedLyricsView extends HookConsumerWidget {
+class TimedLyricsView extends ConsumerWidget {
   final LyricsData lyrics;
   final Player player;
   final db.Track track;
 
-  const _TimedLyricsView({
+  const TimedLyricsView({
+    super.key,
     required this.lyrics,
     required this.player,
     required this.track,
@@ -1926,6 +1937,39 @@ class _TimedLyricsView extends HookConsumerWidget {
         isDesktop, // Auto mode: curved on desktop, flat on mobile
     };
 
+    if (lyrics.lines.isEmpty) return const SizedBox.shrink();
+    final key = ValueKey((track.id, lyrics));
+    if (useCurvedStyle) {
+      return _FanLyricsView(
+        key: key,
+        lyrics: lyrics,
+        player: player,
+        track: track,
+      );
+    }
+    return _FlatLyricsView(
+      key: key,
+      lyrics: lyrics,
+      player: player,
+      track: track,
+    );
+  }
+}
+
+class _FlatLyricsView extends HookWidget {
+  const _FlatLyricsView({
+    super.key,
+    required this.lyrics,
+    required this.player,
+    required this.track,
+  });
+
+  final LyricsData lyrics;
+  final Player player;
+  final db.Track track;
+
+  @override
+  Widget build(BuildContext context) {
     final listController = useMemoized(() => ListController(), []);
     final scrollController = useScrollController();
 
@@ -1935,27 +1979,9 @@ class _TimedLyricsView extends HookConsumerWidget {
     // Position ticks land in a listener and only touch notifiers; the view
     // itself rebuilds solely when the active line changes.
     final currentIndexN = useState(0);
-    final progressN = useMemoized(() => ValueNotifier<double>(0.0), []);
+    final progressN = useValueNotifier(0.0);
 
     useEffect(() {
-      void animateToIndex(int index) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          try {
-            listController.animateToItem(
-              index: index,
-              scrollController: scrollController,
-              alignment: 0.5,
-              duration: (_) => const Duration(milliseconds: 300),
-              curve: (_) => Curves.easeOutCubic,
-            );
-          } on AssertionError catch (e) {
-            // The list can be disposed/reattached between scheduling the
-            // frame callback and this call (e.g. when leaving the screen).
-            debugPrint('Lyrics auto-scroll skipped: $e');
-          }
-        });
-      }
-
       void applyPosition(Duration pos) {
         final positionMs = pos.inMilliseconds + lyricsOffset;
         final total = lyrics.lines.length;
@@ -1986,24 +2012,34 @@ class _TimedLyricsView extends HookConsumerWidget {
 
         if (index != currentIndexN.value) {
           currentIndexN.value = index;
-          animateToIndex(index);
         }
       }
 
       applyPosition(player.state.position);
       final sub = player.stream.position.listen(applyPosition);
       return sub.cancel;
-    }, [track]);
-
-    final total = lyrics.lines.length;
-    if (total == 0) {
-      return const SizedBox.shrink();
-    }
-    final currentIndex = currentIndexN.value.clamp(0, total - 1);
-
-    if (useCurvedStyle) {
-      return _FanLyricsView(lyrics: lyrics, player: player, track: track);
-    }
+    }, [player, lyrics, lyricsOffset]);
+    final currentIndex = currentIndexN.value;
+    useEffect(() {
+      var cancelled = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (cancelled ||
+            !context.mounted ||
+            !listController.isAttached ||
+            !scrollController.hasClients ||
+            !scrollController.position.hasContentDimensions) {
+          return;
+        }
+        listController.animateToItem(
+          index: currentIndex,
+          scrollController: scrollController,
+          alignment: 0.5,
+          duration: (_) => const Duration(milliseconds: 300),
+          curve: (_) => Curves.easeOutCubic,
+        );
+      });
+      return () => cancelled = true;
+    }, [currentIndex]);
 
     return ValueListenableBuilder<double>(
       valueListenable: progressN,
